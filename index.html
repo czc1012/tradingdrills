@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mids &amp; markets drill</title>
+<meta name="claude:search" content="A timed mental math drill for calculating the midpoint of a bid and ask quote. A two-sided market flashes up, you type the mid as fast as you can against a shrinking per-question clock, and a 60-second sprint tracks score, streak, accuracy and average speed. Difficulty ramps through ten levels, from small round numbers to large, awkward quotes. A second tab drills making a two-sided market around a theo at a given width, leaning it when axed to buy or sell. Quote styles cover stock prices in cents, futures in quarter ticks, Treasury 32nds and index basis that crosses zero. Dark trading-screen look with large quote figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24162b;--line:#3a2742;--ink:#f6eff8;--dim:#a898b3;--rose:#ff8fa3;--dusk:#8f7aa8;--good:#7fe0b4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.num{font-family:"Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+h1{font:700 32px/1.05 "Inter Tight",sans-serif;margin:0}
+header p{margin:0;color:var(--dim);font-size:14px;flex-basis:100%}
+.tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.tabs button{background:none;border:0;border-radius:9px;padding:0 16px;min-height:40px;cursor:pointer;color:var(--dim);font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--rose);color:#1a0f1f}
+.tabs button:disabled{cursor:default;opacity:.6}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.opts label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;align-self:flex-end;min-height:44px;font-size:14px!important}
+.chk input{width:20px;height:20px;accent-color:var(--rose)}
+</style>
+<main>
+<header><h1>Mids &amp; markets</h1>
+<nav class="tabs" aria-label="Drill"><button type="button" id="tMid" aria-pressed="true">Mids</button><button type="button" id="tMM" aria-pressed="false">Make markets</button></nav>
+<p id="hint">Type the mid, hit Enter. Space starts, Esc stops.</p></header>
+<div class="opts">
+  <label>Market<select id="mode">
+    <option value="eq">Stocks · cents</option>
+    <option value="fut">Futures · 0.25 ticks</option>
+    <option value="bas">Index basis · crosses zero</option>
+    <option value="tsy">Treasuries · 32nds</option>
+    <option value="mix">Mixed</option>
+  </select></label>
+  <label>Per-quote clock<select id="limit">
+    <option value="2">2 s · brutal</option>
+    <option value="3">3 s</option>
+    <option value="5" selected>5 s</option>
+    <option value="8">8 s</option>
+    <option value="0">No clock</option>
+  </select></label>
+  <label>Session<select id="len">
+    <option value="30">30 s sprint</option>
+    <option value="60" selected>60 s sprint</option>
+    <option value="120">2 min</option>
+    <option value="0">Endless</option>
+  </select></label>
+  <label>Difficulty<select id="ramp">
+    <option value="5" selected>Start easy · level up every 5</option>
+    <option value="3">Start easy · level up every 3</option>
+    <option value="8">Start easy · level up every 8</option>
+    <option value="0">Max from the start</option>
+  </select></label>
+  <label id="axesL" class="hide">Axes<select id="axes">
+    <option value="level" selected>Follow the level</option>
+    <option value="always">Every prompt</option>
+    <option value="half">Half the prompts</option>
+    <option value="never">Never</option>
+  </select></label>
+  <label class="chk"><input type="checkbox" id="short" checked> Accept last digits only</label>
+</div>
+
+<style>
+.board{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px clamp(16px,4vw,36px) 26px;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--dim);font-size:14px}
+.lvl{color:var(--rose);font-weight:600}.lvl.up{animation:lu .6s}
+@keyframes lu{0%{color:#fff;text-shadow:0 0 12px var(--rose)}100%{color:var(--rose)}}
+.clock{font-size:22px;font-weight:500;color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:14px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--rose);transform-origin:left;border-radius:3px}
+.quote{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(8px,2vw,24px);margin:clamp(20px,5vh,48px) 0 clamp(16px,4vh,36px)}
+.side{text-align:center}
+.side small{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+.px{font:300 clamp(34px,8.5vw,92px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.bid .px{color:#9fd8ff}.ask .px{color:var(--rose)}
+.slash{font:300 clamp(28px,6vw,64px)/1 "Inter Tight",sans-serif;color:var(--dusk)}
+.ans{display:flex;gap:10px;max-width:520px;margin:0 auto}
+.ans input{flex:1;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 16px;font:500 28px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;text-align:center;min-height:56px}
+.ans input:focus{border-color:var(--rose);outline:none}
+.go{background:var(--rose);color:#1a0f1f;border:0;border-radius:12px;padding:0 22px;font-weight:600;min-height:56px;cursor:pointer}
+.go:hover{filter:brightness(1.08)}
+.fb{text-align:center;min-height:28px;margin-top:14px;font-size:17px;font-weight:500}
+.fb.ok{color:var(--good)}.fb.bad{color:var(--rose)}
+.flash-ok{animation:fo .35s}.flash-bad{animation:fbad .35s}
+@keyframes fo{from{box-shadow:inset 0 0 0 3px var(--good)}to{box-shadow:inset 0 0 0 0 transparent}}
+@keyframes fbad{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.idle{position:absolute;inset:0;background:rgba(26,15,31,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.idle h2{font:700 clamp(26px,4vw,40px)/1.05 "Inter Tight",sans-serif;margin:0}
+.idle p{margin:0;color:var(--dim);max-width:46ch}
+.idle .go{min-height:52px;padding:0 30px;font-size:17px}
+.hide{display:none!important}
+.mm .bid .px{color:var(--ink)}.mm .ask .px{color:var(--dusk)}
+.axe{text-align:center;font:600 clamp(18px,2.6vw,24px)/1.2 "Inter Tight",sans-serif;margin:-6px 0 20px}
+.axe.buy{color:#9fd8ff}.axe.sell{color:var(--rose)}.axe.none{color:var(--dim);font-weight:400}
+.axe span{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:6px 16px}
+.rule{text-align:center;color:var(--dim);font-size:13px;margin:8px auto 0;max-width:60ch}
+.rule b{color:var(--ink)}
+</style>
+<section class="board" id="board">
+  <div class="top"><span><span id="tag">Stocks · cents</span> · <b id="lvl" class="lvl">Level 1</b></span><span class="clock num" id="sess">60.0</span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="quote">
+    <div class="side bid"><small id="bidL">Bid</small><div class="px" id="bid">—</div></div>
+    <div class="slash" id="slash">/</div>
+    <div class="side ask"><small id="askL">Ask</small><div class="px" id="ask">—</div></div>
+  </div>
+  <div class="axe hide" id="axe"></div>
+  <form class="ans" id="form"><input id="in" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="mid" aria-label="Your mid"><button class="go" type="submit">Enter</button></form>
+  <div class="fb" id="fb"></div>
+  <p class="rule hide" id="rule">Same width, centered on theo. Axed to buy: move the whole market <b>up</b> by the lean. Axed to sell: move it <b>down</b>.</p>
+  <div class="idle" id="idle">
+    <h2 id="idleH">Ready when you are</h2>
+    <p id="idleP">A two-sided quote appears. Type its mid before the bar runs out. It starts with small, round numbers and gets uglier as you get them right.</p>
+    <button class="go" id="start" type="button">Start · Space</button>
+  </div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}
+.stat{border-top:1px solid var(--line);padding-top:10px}
+.stat small{display:block;color:var(--dim);font-size:13px}
+.stat b{font:500 34px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.stat.hl b{color:var(--rose)}
+.lower{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.lower h3{font:500 18px/1.2 "Inter Tight",sans-serif;margin:0 0 10px}
+.log{list-style:none;margin:0;padding:0;font-size:14px}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.log .t{color:var(--dim)}.log .x{color:var(--rose)}.log .y{color:var(--good)}
+.spd{display:flex;align-items:flex-end;gap:3px;height:110px;border-bottom:1px solid var(--line)}
+.spd i{flex:1;background:var(--dusk);border-radius:3px 3px 0 0;min-height:2px}
+.spd i.m{background:var(--rose)}
+.note{color:var(--dim);font-size:13px;margin-top:8px}
+</style>
+<section class="stats">
+  <div class="stat hl"><small>Score</small><b id="sScore">0</b></div>
+  <div class="stat"><small>Streak · best</small><b id="sStreak">0 · 0</b></div>
+  <div class="stat"><small>Accuracy</small><b id="sAcc">—</b></div>
+  <div class="stat"><small>Avg time to correct</small><b id="sAvg">—</b></div>
+  <div class="stat"><small>Personal best, this setup</small><b id="sBest">—</b></div>
+</section>
+<section class="lower">
+  <div><h3>Response times this session</h3><div class="spd" id="spd"></div><p class="note">Purple = correct, rose = miss or timeout. Shorter is faster.</p></div>
+  <div><h3>Recent quotes</h3><ul class="log" id="log"><li><span class="t">Nothing yet</span><span></span><span></span></li></ul></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const S={drill:'mid',mode:'eq',limit:5,len:60,short:true,ramp:5,axes:'level'};
+const lim=()=>S.limit*(S.drill==='mm'?2:1); // typing two prices gets twice the clock
+const names={eq:'Stocks · cents',fut:'Futures · 0.25 ticks',bas:'Index basis · crosses zero',tsy:'Treasuries · 32nds',mix:'Mixed'};
+
+// ---- quote generators: return {bid,ask,mid (number), fmt (fn), digits}
+const trim=(v,min)=>{let s=v.toFixed(3);while(s.split('.')[1].length>min&&s.endsWith('0'))s=s.slice(0,-1);return s};
+// Every generator takes a level L (1 = round and small, 10 = ugly and big).
+const MAXL=10;
+const pick=a=>a[Math.min(a.length,L())-1];
+const L=()=>G?G.level:1;
+const mult=(a,b,g)=>g*rnd(Math.ceil(a/g),Math.floor(b/g)); // random multiple of g in [a,b]
+function genEq(){
+  // [max price, bid granularity in cents, spread granularity in cents, max spread in cents]
+  const [cap,g,sg,smax]=pick([[20,50,100,200],[50,25,50,200],[100,10,20,100],[100,5,10,100],[250,1,2,60],[500,1,1,40],[1000,1,1,80],[2500,1,1,120],[5000,1,1,150],[6500,1,1,180]]);
+  const lo=L()<3?1:L()<6?5:10;
+  const bidC=rnd(lo,cap-1)*100+mult(0,99,g);
+  const spr=mult(sg,smax,sg);
+  return {desc:(bidC/100).toFixed(2)+' / '+((bidC+spr)/100).toFixed(2),kind:'eq',b:(bidC/100).toFixed(2),a:((bidC+spr)/100).toFixed(2),mid:(bidC*2+spr)/200,ans:trim((bidC*2+spr)/200,2)};
+}
+function genFut(){
+  // [min price, max price, bid granularity in ticks, spread granularity in ticks, max spread in ticks]
+  const [lo,hi,g,sg,smax]=pick([[100,300,4,8,16],[100,600,4,4,16],[200,1500,4,4,24],[500,3000,2,2,12],[1000,5000,1,2,16],[2000,7000,1,1,8],[4000,7200,1,1,12],[4000,7200,1,1,16],[4000,7200,1,1,24],[4000,7200,1,1,36]]);
+  const bt=rnd(lo,hi)*4+mult(0,3,g);
+  const spr=mult(sg,smax,sg);
+  const m=(bt*2+spr)/8;
+  return {desc:(bt/4).toFixed(2)+' / '+((bt+spr)/4).toFixed(2),kind:'fut',b:(bt/4).toFixed(2),a:((bt+spr)/4).toFixed(2),mid:m,ans:trim(m,2)};
+}
+function genBas(){
+  // units are 0.05; [min bid, max bid, bid granularity, spread granularity, max spread]
+  const [lo,hi,g,sg,smax]=pick([[0,40,2,4,16],[0,60,2,2,20],[0,80,1,2,20],[-30,60,2,2,24],[-60,60,1,2,30],[-80,80,1,1,24],[-100,100,1,1,40],[-140,120,1,1,50],[-140,120,1,1,60],[-200,160,1,1,80]]);
+  const bt=mult(lo,hi,g);
+  const spr=mult(sg,smax,sg);
+  const f=x=>(x>0?'+':'')+(x/20).toFixed(2);
+  const m=(bt*2+spr)/40;
+  return {desc:f(bt)+' / '+f(bt+spr),kind:'bas',b:f(bt),a:f(bt+spr),mid:m,ans:(m>0?'+':'')+trim(m,2)};
+}
+const t32=x=>{ // x in 64ths absolute -> "112-19+"
+  const h=Math.floor(x/64),r=x-h*64,n=Math.floor(r/2);
+  return h+'-'+String(n).padStart(2,'0')+(r%2?'+':'');
+};
+function genTsy(){
+  // units are 64ths; [min handle, max handle, bid granularity, spread granularity, max spread]
+  const [lo,hi,g,sg,smax]=pick([[99,101,8,8,16],[98,102,4,4,16],[97,104,2,4,24],[96,108,2,2,16],[96,112,2,2,24],[96,120,1,2,20],[96,125,1,2,28],[96,132,1,2,32],[96,132,1,2,40],[90,140,1,2,56]]);
+  const bt=rnd(lo,hi)*64+mult(0,63,g);
+  const spr=mult(sg,smax,sg);
+  const m=bt+spr/2;
+  return {desc:t32(bt)+' / '+t32(bt+spr),kind:'tsy',b:t32(bt),a:t32(bt+spr),mid:m,ans:t32(m)};
+}
+const gens={eq:genEq,fut:genFut,bas:genBas,tsy:genTsy};
+function gen(){
+  const ks=S.mode==='mix'?['eq','fut','bas','tsy']:[S.mode];
+  let x,i=0;
+  do{const k=ks[rnd(0,ks.length-1)];x=S.drill==='mm'?genMM(k):gens[k]();}while(q&&x.desc===q.desc&&i++<20); // never repeat the last quote
+  return x;
+}
+
+// ---- market making: theo + width (+ axe) -> bid / ask, all in grid units
+// eq: cents · fut: 0.25 ticks · bas: 0.05 · tsy: 64ths
+const DEN={eq:100,fut:4,bas:20};
+const sgn=(x,s)=>(x>0?'+':'')+s;
+const fmtP=(k,u)=>k==='tsy'?t32(u):k==='bas'?sgn(u,(u/20).toFixed(2)):(u/DEN[k]).toFixed(2);
+const fmtTheo=(k,t2)=>k==='tsy'?t32(t2/2):k==='bas'?sgn(t2,trim(t2/40,2)):trim(t2/(2*DEN[k]),2);
+const f64=k=>`${k>>1||''}${k&1?'½':''}/32`;
+const fmtW=(k,w,unit)=>k==='tsy'?f64(w):unit?(k==='eq'?w+'c':w+(w===1?' tick':' ticks')):(w/DEN[k]).toFixed(2);
+const fmtLean=(k,l,unit)=>k==='tsy'?f64(l):k==='bas'?(l/20).toFixed(2):fmtW(k,l,unit);
+const side=(k,u)=>({kind:k,mid:k==='tsy'?u:u/DEN[k],ans:fmtP(k,u)});
+// [lo, hi, theo grid, min width, max width, width grid, P(theo on half unit), P(axe), max lean, lean grid, P(lean as share of width), P(width in ticks/cents)]
+const MMT={
+ eq:[[1,20,100,20,100,20,0,0,0,1,0,0],[5,50,10,10,60,10,0,0,0,1,0,0],[5,100,5,10,40,10,0,.5,10,5,0,0],[10,250,1,4,30,2,0,.6,5,1,0,.3],[10,500,1,2,30,1,.5,.6,5,1,0,.4],[10,1000,1,2,40,1,.5,.7,8,1,.2,.4],[20,2500,1,2,60,1,.5,.7,10,1,.3,.5],[20,6500,1,2,100,1,.5,.8,15,1,.4,.5]],
+ fut:[[100,300,4,4,8,4,0,0,0,1,0,0],[100,800,4,2,8,2,0,0,0,1,0,0],[200,2000,2,2,8,2,0,.5,2,1,0,.3],[500,4000,1,2,8,2,0,.6,2,1,0,.5],[1000,6000,1,1,8,1,.5,.6,3,1,0,.5],[3000,7000,1,1,12,1,.5,.7,3,1,.2,.5],[4000,7200,1,1,16,1,.5,.8,4,1,.35,.6]],
+ bas:[[0,40,2,4,8,4,0,0,0,1,0,0],[0,60,1,2,8,2,0,0,0,1,0,0],[-20,60,1,2,10,2,0,.5,2,1,0,0],[-60,60,1,2,12,2,0,.6,3,1,0,0],[-80,80,1,1,12,1,.5,.6,3,1,0,0],[-100,100,1,1,16,1,.5,.7,4,1,.2,0],[-160,140,1,1,24,1,.5,.8,5,1,.35,0]],
+ tsy:[[99,101,8,4,8,4,0,0,0,1,0,0],[98,104,4,4,8,4,0,0,0,1,0,0],[97,108,2,2,8,2,0,.5,2,2,0,0],[96,112,2,2,8,2,0,.6,4,1,0,0],[96,120,1,2,8,2,0,.6,4,1,0,0],[96,125,1,2,12,2,0,.7,4,1,.2,0],[90,140,1,2,16,2,0,.8,6,1,.35,0]]
+};
+function genMM(k){
+  let [lo,hi,tg,wmin,wmax,wg,halfP,axeP,lmax,lg,fracP,unitP]=pick(MMT[k]);
+  if(S.axes!=='level')axeP={always:1,half:.5,never:0}[S.axes];
+  if(!lmax){lg=Math.max(1,wg/2);lmax=2*lg} // levels with no axe of their own get a round lean
+  const r=Math.random;
+  const half=wg===1&&r()<halfP;
+  let W;do{W=mult(wmin,wmax,wg)}while((W%2===1)!==half);
+  const base=k==='bas'?0:k==='tsy'?64:DEN[k];
+  const tU=k==='bas'?mult(lo,hi,tg):rnd(lo,hi)*base+mult(0,base-1,tg);
+  const t2=2*tU+(half?1:0);           // theo in half units
+  const b0=(t2-W)/2;                   // centered bid
+  const unit=r()<unitP;
+  let lean=0,dir=0,leanTxt='';
+  if(r()<axeP){
+    dir=r()<.5?1:-1;
+    if(r()<fracP&&W%2===0){
+      if(W%4===0&&r()<.5){lean=W/4;leanTxt='a quarter of the width'}else{lean=W/2;leanTxt='half the width'}
+    }else{lean=mult(lg,Math.max(lg,lmax),lg);leanTxt=fmtLean(k,lean,unit)}
+  }
+  const bU=b0+dir*lean,aU=bU+W;
+  const theo=fmtTheo(k,t2),width=fmtW(k,W,unit);
+  const axe=dir?{cls:dir>0?'buy':'sell',txt:(dir>0?'Axed to BUY':'Axed to SELL')+' · lean '+leanTxt}:{cls:'none',txt:'No axe'};
+  return {drill:'mm',kind:k,theo,width,axe,W,b0,lean:dir*lean,bU,aU,sides:[side(k,bU),side(k,aU)],
+    ans:fmtP(k,bU)+' / '+fmtP(k,aU),desc:theo+' · '+width+' wide'+(dir?' · '+(dir>0?'buy ':'sell ')+leanTxt:'')};
+}
+const splitMk=raw=>raw.trim().split(/\s*[\/@,]\s*|\s+/).filter(Boolean);
+const toU=(k,s)=>{if(k==='tsy')return parseTsy(s);const v=parseFloat(s);return isNaN(v)?null:Math.round(v*DEN[k])};
+function checkMM(q,raw){const p=splitMk(raw);return p.length===2&&check(q.sides[0],p[0])&&check(q.sides[1],p[1])}
+function diagMM(q,raw){
+  const p=splitMk(raw);if(p.length!==2)return 'type both sides, e.g. bid / ask';
+  const b=toU(q.kind,p[0]),a=toU(q.kind,p[1]);if(b==null||a==null)return '';
+  if(q.lean&&b===q.b0&&a===q.b0+q.W)return 'forgot the lean';
+  if(q.lean&&b===q.b0-q.lean&&a===q.b0-q.lean+q.W)return 'leaned the wrong way';
+  if(a-b!==q.W)return 'wrong width';
+  return 'off center';
+}
+const levelFor=ok=>S.ramp===0?MAXL:Math.min(MAXL,1+Math.floor(ok/S.ramp));
+
+// ---- answer checking
+function parseTsy(s){
+  s=s.trim();
+  let m=s.match(/^(\d+)[-\s:'](\d{1,2})(\+|\.5)?$/);
+  if(m)return +m[1]*64+ +m[2]*2+(m[3]?1:0);
+  if(/^\d+(\.\d+)?$/.test(s))return Math.round(parseFloat(s)*64*1e6)/1e6;
+  return null;
+}
+const strip=s=>s.replace(/[\s.,'\-:]/g,'').replace(/^\+/,'');
+function check(q,raw){
+  const s=raw.trim();if(!s)return false;
+  if(q.kind==='tsy'){
+    const v=parseTsy(s);if(v!==null&&Math.abs(v-q.mid)<1e-6)return true;
+  }else{
+    const v=parseFloat(s.replace(/,/g,''));
+    if(!isNaN(v)&&/^[+-]?[\d,]*\.?\d*$/.test(s)&&Math.abs(v-q.mid)<1e-7)return true;
+  }
+  if(S.short&&q.kind!=='bas'){
+    // shorthand: trailing digits of the answer, at least 2, including its last digit
+    const u=strip(s);
+    const cands=[q.ans];
+    if(q.kind!=='tsy'){cands.push(trim(q.mid,0))}
+    if(u.length>=2&&cands.some(c=>{const a=strip(c);return u.length<a.length&&a.endsWith(u)}))return true;
+  }
+  return false;
+}
+
+// ---- state
+let G=null,q=null,qStart=0,raf=0,best={};
+try{best=JSON.parse(localStorage.getItem('midsBest')||'{}')}catch(e){}
+const key=()=>(S.drill==='mm'?'mm|'+(S.axes==='level'?'':S.axes+'|'):'')+S.mode+'|'+S.limit+'|'+S.len+(S.ramp===5?'':'|r'+S.ramp);
+
+function setOpts(){
+  S.mode=$('mode').value;S.limit=+$('limit').value;S.len=+$('len').value;S.short=$('short').checked;S.ramp=+$('ramp').value;S.axes=$('axes').value;
+  $('lvl').textContent='Level '+(G?G.level:levelFor(0));
+  $('tag').textContent=names[S.mode];
+  const mm=S.drill==='mm';
+  $('tMid').setAttribute('aria-pressed',!mm);$('tMM').setAttribute('aria-pressed',mm);
+  $('board').classList.toggle('mm',mm);
+  $('rule').classList.toggle('hide',!mm);$('axesL').classList.toggle('hide',!mm);$('axe').classList.toggle('hide',!mm);
+  $('bidL').textContent=mm?'Theo':'Bid';$('askL').textContent=mm?'Width':'Ask';$('slash').textContent=mm?'·':'/';
+  $('in').placeholder=mm?'bid / ask':'mid';$('in').setAttribute('aria-label',mm?'Your market, bid then ask':'Your mid');
+  $('in').inputMode=mm||/bas|tsy|mix/.test(S.mode)?'text':'decimal';
+  $('hint').textContent=mm?'Type your market as bid / ask (a space works too), hit Enter. Clocks are doubled here. Space starts, Esc stops.':'Type the mid, hit Enter. Space starts, Esc stops.';
+  if(!G&&$('start').textContent.startsWith('Start')){
+    $('idleP').textContent=mm?'You get a theo, a width and sometimes an axe. Make a market that wide around theo, then lean it toward your axe. Starts round and small, gets uglier as you get them right.':'A two-sided quote appears. Type its mid before the bar runs out. It starts with small, round numbers and gets uglier as you get them right.';
+    $('bid').textContent='—';$('ask').textContent='—';$('axe').className='axe'+(mm?'':' hide');$('axe').innerHTML='<span>Axe shows here</span>';
+  }
+  $('sess').textContent=S.len?S.len.toFixed(1):'∞';
+  const b=best[key()];$('sBest').textContent=b!=null?b:'—';
+  window.claude?.hot?.snapshot?.(()=>({...S}));
+}
+
+function start(){
+  setOpts();
+  G={score:0,streak:0,bestStreak:0,n:0,ok:0,times:[],log:[],t0:performance.now(),level:levelFor(0)};
+  $('lvl').textContent='Level '+G.level;q=null;
+  $('idle').classList.add('hide');$('fb').textContent='';$('fb').className='fb';
+  ['mode','limit','len','short','ramp','axes','tMid','tMM'].forEach(i=>$(i).disabled=true);
+  next();render();
+  $('in').focus();
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+}
+function next(){
+  q=gen();qStart=performance.now();
+  if(q.drill==='mm'){
+    $('bid').textContent=q.theo;$('ask').textContent=q.width;
+    const a=$('axe');a.className='axe '+q.axe.cls;a.innerHTML='';const sp=document.createElement('span');sp.textContent=q.axe.txt;a.append(sp);
+  }else{$('bid').textContent=q.b;$('ask').textContent=q.a}
+  $('in').value='';
+}
+function stop(msg){
+  if(!G)return;
+  cancelAnimationFrame(raf);
+  const k=key();
+  let pb=false;
+  if(S.len&&G.n){if(best[k]==null||G.score>best[k]){best[k]=G.score;pb=true;try{localStorage.setItem('midsBest',JSON.stringify(best))}catch(e){}}}
+  const acc=G.n?Math.round(100*G.ok/G.n):0;
+  const avg=G.times.filter(t=>t.ok).map(t=>t.ms);
+  $('idleH').textContent=msg||(pb?'New personal best · '+G.score:'Session over · '+G.score);
+  $('idleP').textContent=G.n?`${G.ok}/${G.n} correct (${acc}%), best streak ${G.bestStreak}, reached level ${G.level}${avg.length?', avg '+(avg.reduce((a,b)=>a+b,0)/avg.length/1000).toFixed(2)+' s':''}.`:'No quotes answered.';
+  $('start').textContent='Again · Space';
+  $('idle').classList.remove('hide');
+  ['mode','limit','len','short','ramp','axes','tMid','tMM'].forEach(i=>$(i).disabled=false);
+  $('bar').style.transform='scaleX(1)';
+  G=null;setOpts();$('start').focus();
+}
+function tick(now){
+  if(!G)return;
+  if(S.len){
+    const left=S.len-(now-G.t0)/1000;
+    $('sess').textContent=Math.max(0,left).toFixed(1);
+    if(left<=0)return stop();
+  }else $('sess').textContent=((now-G.t0)/1000).toFixed(0)+' s';
+  if(S.limit){
+    const f=1-(now-qStart)/(lim()*1000);
+    $('bar').style.transform=`scaleX(${Math.max(0,f)})`;
+    $('bar').style.background=f<.3?'#ff5d7a':'';
+    if(f<=0){resolve(false,true);}
+  }else $('bar').style.transform='scaleX(1)';
+  raf=requestAnimationFrame(tick);
+}
+function resolve(ok,timeout){
+  const ms=performance.now()-qStart;
+  G.n++;
+  if(ok){
+    G.ok++;G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);
+    // faster answers and streaks score more
+    const L0=lim()||(S.drill==='mm'?16:8);
+    G.score+=10+Math.max(0,Math.round(10*(1-ms/(L0*1000))))+Math.min(G.streak,10)+2*(G.level-1);
+    const nl=levelFor(G.ok);
+    $('fb').textContent='✓ '+q.ans+'  ·  '+(ms/1000).toFixed(2)+' s'+(nl>G.level?'  ·  level '+nl+'!':'');$('fb').className='fb ok';
+    if(nl>G.level){G.level=nl;const e=$('lvl');e.textContent='Level '+nl;e.classList.remove('up');void e.offsetWidth;e.classList.add('up');}
+  }else{
+    G.streak=0;
+    if(q.drill==='mm'){const d=timeout?'':diagMM(q,$('in').value);$('fb').textContent=(timeout?'Time · ':'✗ '+(d?d+' · ':''))+'market was '+q.ans;}
+    else $('fb').textContent=(timeout?'Time · ':'✗ ')+'mid was '+q.ans;
+    $('fb').className='fb bad';
+  }
+  const bd=$('board');bd.classList.remove('flash-ok','flash-bad');void bd.offsetWidth;bd.classList.add(ok?'flash-ok':'flash-bad');
+  G.times.push({ms:timeout?(lim()*1000):ms,ok});
+  G.log.unshift({q:q.desc,ans:q.ans,ok,ms,timeout});
+  next();render();
+}
+function render(){
+  const g=G||{score:0,streak:0,bestStreak:0,n:0,ok:0,times:[],log:[]};
+  $('sScore').textContent=g.score;
+  $('sStreak').textContent=g.streak+' · '+g.bestStreak;
+  $('sAcc').textContent=g.n?Math.round(100*g.ok/g.n)+'%':'—';
+  const c=g.times.filter(t=>t.ok);
+  $('sAvg').textContent=c.length?(c.reduce((a,t)=>a+t.ms,0)/c.length/1000).toFixed(2)+' s':'—';
+  const last=g.times.slice(-40),mx=Math.max(1000,...last.map(t=>t.ms));
+  $('spd').innerHTML=last.map(t=>`<i class="${t.ok?'':'m'}" style="height:${(100*t.ms/mx).toFixed(1)}%" title="${(t.ms/1000).toFixed(2)} s"></i>`).join('');
+  $('log').innerHTML=g.log.length?g.log.slice(0,8).map(l=>`<li><span class="num">${l.q}</span><span class="num ${l.ok?'y':'x'}">${l.ans}</span><span class="t num">${l.timeout?'timeout':(l.ms/1000).toFixed(2)+' s'}</span></li>`).join(''):'<li><span class="t">Nothing yet</span><span></span><span></span></li>';
+}
+
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!G){start();return}
+  const v=$('in').value;if(!v.trim())return;
+  resolve(q.drill==='mm'?checkMM(q,v):check(q,v),false);
+});
+// auto-accept when the full exact answer is typed (no Enter needed)
+$('in').addEventListener('input',()=>{
+  if(!G)return;const v=$('in').value.trim();
+  if(q.drill==='mm'){const p=splitMk(v),n=x=>x.replace(/^\+/,'');if(p.length===2&&q.sides.every((s,i)=>n(p[i])===n(s.ans)))resolve(true,false);return}
+  const full=q.kind==='tsy'?parseTsy(v)===q.mid&&/[+\d]$/.test(v)&&(!/\+/.test(q.ans)||/\+|\.5$/.test(v)):(v===q.ans||v===q.ans.replace(/^\+/,''));
+  if(full)resolve(true,false);
+});
+$('start').addEventListener('click',start);
+const setDrill=d=>{if(G)return;S.drill=d;$('start').textContent='Start · Space';$('idleH').textContent='Ready when you are';setOpts();render()};
+$('tMid').addEventListener('click',()=>setDrill('mid'));$('tMM').addEventListener('click',()=>setDrill('mm'));
+['mode','limit','len','short','ramp','axes'].forEach(i=>$(i).addEventListener('change',setOpts));
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&G){e.preventDefault();stop('Stopped');return}
+  if(!G&&(e.key===' '||e.key==='Enter')&&!/SELECT|INPUT/.test(document.activeElement.tagName||'')||(!G&&e.key===' '&&document.activeElement===$('in'))){e.preventDefault();start()}
+});
+const boot=d=>{if(d&&d.drill)S.drill=d.drill;if(d&&d.axes)$('axes').value=d.axes;if(d&&d.ramp!=null)$('ramp').value=String(d.ramp);if(d&&d.mode){$('mode').value=d.mode;$('limit').value=String(d.limit);$('len').value=String(d.len);$('short').checked=!!d.short}setOpts();render()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
