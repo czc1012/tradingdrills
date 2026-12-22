@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math trick drills</title>
+<meta name="claude:search" content="A mental math trainer for 80-in-8 style arithmetic tests. Pick from 28 shortcuts, choose how many problems to generate, then walk through the steps, drill for speed, or name the trick before solving. Cobalt and white panels with a large live worked example. Also: arithmetic trainer, Zetamac-style practice.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fb);--mut:light-dark(#4d5468,#a9b1c9);--zone:light-dark(#eef2ff,#151b30);--line:light-dark(#c9d2f2,#2b3556);--co:light-dark(#1240e0,#2450ea);--link:light-dark(#1240e0,#9db4ff);--bad:light-dark(#b3141f,#ff8f94);--ok:light-dark(#0b6b3a,#6fdca0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,button{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+p{margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button{font-size:16px;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button:hover{border-color:var(--link)}
+button.go{background:var(--co);border-color:var(--co);color:#fff}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+input{font:inherit;font-size:16px;color:var(--ink)}
+.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stp{list-style:none;margin:0;padding:0}
+.stp li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+.stp b{font:600 18px/1.3 "Space Grotesk",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--co);color:#fff}
+header .w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px;padding-block:14px}
+header h1{font-size:24px}header a{color:#fff}
+</style>
+<header><div class="w"><h1>Math trick drills</h1><a href="https://80in8.com/">Take a full test on 80in8.com</a></div></header>
+
+<main id="home">
+<style>
+#top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--zone)}
+#ex{background:var(--co);color:#fff;padding:clamp(20px,3.5vw,44px) max(16px,3vw)}
+#ex .big{font-size:clamp(40px,7.5vw,84px);margin:14px 0 18px;font-variant-numeric:tabular-nums}
+#ex h2{font-size:24px}#ex p{max-width:56ch}
+#ex .stp li{border-color:#ffffff55}#ex button{background:transparent;color:#fff;border-color:#ffffff99}#ex button:hover{background:#ffffff22}
+#set{padding:clamp(20px,3.5vw,44px) max(16px,3vw);display:flex;flex-direction:column;gap:20px}
+#set h3{font-size:17px;margin-bottom:8px}
+.mode{display:grid;gap:6px}
+.mode label{display:flex;gap:10px;padding:9px 12px;background:var(--bg);border:1.5px solid var(--line);border-radius:4px;cursor:pointer}
+.mode label:has(:checked){border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}
+input[type=radio],input[type=checkbox]{accent-color:var(--co);width:20px;height:20px;flex:none;margin:2px 0 0}
+#num{width:84px;height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg)}
+[aria-pressed=true]{background:var(--co)!important;color:#fff;border-color:var(--co)}
+@media(max-width:680px){#top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="top">
+<section id="ex" aria-live="polite"><h2 id="exn"></h2><p id="exc"></p><div class="big" id="exq"></div><ol class="stp" id="exs"></ol><p id="exh" style="margin:14px 0 18px"></p>
+<div class="row"><button id="exmore">Another example</button><button id="exonly">Practice only this</button></div></section>
+<section id="set">
+<div><h3>How to practice</h3><div class="mode" id="modes"></div></div>
+<div><h3>How many problems</h3><div class="row"><span class="row" id="nums"></span><input id="num" type="number" min="1" max="200" inputmode="numeric" aria-label="Number of problems"></div></div>
+<label class="row" style="cursor:pointer"><input type="checkbox" id="pace"> Show a 6-second pace bar</label>
+<div><button class="go" id="start" style="width:100%;min-height:54px;font-size:19px"></button><p id="sum" class="mut" style="margin-top:8px"></p></div>
+</section></div>
+<style>
+#list{padding-block:28px 48px}#list h2{font-size:26px}
+#cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px 36px;margin-top:22px;align-items:start}
+.cat>div{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink)}
+.cat h3{font-size:18px}.cat button{border:0;color:var(--link);padding:8px 0;font-size:15px;background:none}
+.t{display:flex;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.t:hover,.t.on{background:var(--zone)}
+.t span{flex:1}.t strong{display:block;font-weight:600}.t small{font-size:14px;color:var(--mut);display:block;line-height:1.4}
+.t em{font-style:normal;font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
+</style>
+<div class="w" id="list"><div class="row" style="justify-content:space-between"><h2>Choose your tricks</h2><div class="row" id="presets"></div></div>
+<div id="cats"></div>
+<p class="mut" style="margin-top:24px;font-size:14px">26 of these follow the 80in8.com trick list. “Both just under 100” and “Split one number” are extras. Your record counts drills and spot-it sets, not walk-throughs. <span id="rst"></span></p></div>
+</main>
+
+<main id="play" hidden>
+<style>
+#play .bar{height:6px;background:var(--zone)}#play .bar i{display:block;height:100%;background:var(--co);width:0}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px}
+#card{max-width:760px;margin:auto;padding:clamp(12px,4vh,48px) 16px 48px}
+#q{font-size:clamp(44px,11vw,96px);text-align:center;font-variant-numeric:tabular-nums;margin:8px 0 22px}
+#pb{height:4px;background:var(--line);margin-bottom:18px}#pb i{display:block;height:100%;background:var(--co);width:0}
+#pb.run i{width:100%;transition:width 6s linear}
+#f{display:flex;flex-wrap:wrap;gap:8px}
+#in{flex:1 1 160px;height:60px;font:600 28px "Space Grotesk",Inter,sans-serif;text-align:center;border:2px solid var(--ink);border-radius:4px;background:var(--bg)}
+#f button{min-height:60px;min-width:52px;font-size:20px}
+@media(max-width:480px){#sub,#skip{flex:1}}
+#lab{font-size:18px;font-weight:600;margin:14px 0 10px;text-align:center}
+#msg{margin:16px 0 0;font-weight:600;min-height:24px;text-align:center}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+#opts button{text-align:left;min-height:58px}
+#why{background:var(--zone);padding:18px;margin-top:16px}#why h3{font-size:19px;margin-bottom:4px}#why .stp{margin-top:12px}
+</style>
+<div class="bar"><i id="pg"></i></div>
+<div class="w" id="hud"><span id="cnt"></span><span id="sc"></span><button id="quit">End set</button></div>
+<div id="card"><div id="pb"><i></i></div><div class="big" id="q"></div>
+<ol class="stp" id="done"></ol><p id="lab"></p><div id="opts"></div>
+<form id="f"><button type="button" data-k="-" aria-label="Minus sign">−</button><button type="button" data-k="/" aria-label="Fraction slash">/</button><input id="in" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button class="go" id="sub">Enter</button><button type="button" id="skip">Skip</button></form>
+<p id="msg" role="status"></p><div id="why" hidden></div></div>
+</main>
+
+<main id="end" hidden>
+<style>
+#figs{background:var(--co);color:#fff}#figs .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;padding-block:32px}
+#figs b{display:block;font:600 clamp(36px,6vw,60px)/1.05 "Space Grotesk",Inter,sans-serif}
+#rev details{border-bottom:1px solid var(--line)}
+#rev summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.5fr) auto;gap:12px;padding:12px 4px;cursor:pointer;align-items:baseline}
+#rev summary b{font:600 18px "Space Grotesk",Inter,sans-serif}#rev .in{background:var(--zone);padding:14px;margin-bottom:12px}
+.no{color:var(--bad)}.yes{color:var(--ok)}
+</style>
+<div id="figs"><div class="w" id="figw"></div></div>
+<div class="w" style="padding-block:24px 48px"><div class="row" id="acts"><button class="go" id="redo"></button><button id="again">New set, same tricks</button><button id="back">Change tricks</button></div>
+<h2 style="font-size:24px;margin:28px 0 4px">Every problem</h2><p class="mut">Open one to see the trick worked through.</p><div id="rev" style="margin-top:12px"></div></div>
+</main>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[r(0,a.length-1)],flip=()=>Math.random()<.5;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),lcm=(a,b)=>a*b/gcd(a,b);
+const F=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?''+n:n+'/'+d};
+const show=v=>typeof v==='number'?F(v):/^-?\d+$/.test(v)?F(+v):v.replace('-','−');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const until=(g,ok)=>{let x;do x=g();while(!ok(x));return x};
+const mul=(a,b)=>flip()?`${F(a)} × ${F(b)}`:`${F(b)} × ${F(a)}`;
+/* a problem is {q, s:[[label, value],...]}; the last step's value is the answer */
+
+const columns=(a,k)=>{ // ×11 (k=1) and ×12 (k=2), right to left
+  const d=[...''+a].map(Number).reverse(),s=[];let c=0;
+  d.forEach((x,i)=>{const R=i?d[i-1]:0,v=k*x+R+c,own=k===2?`2 × ${x}`:`${x}`;
+    s.push([(i?`${own} + ${R}`:k===2?own:`Ones digit, copied down: ${x}`)+(c?`, plus the carried ${c}`:''),v]);c=Math.floor(v/10)});
+  s.push([`First digit: ${d[d.length-1]}`+(c?`, plus the carried ${c}`:''),d[d.length-1]+c]);
+  s.push(['Read the digits off, keeping only the ones digit of each column',a*(10+k)]);return s};
+const plain2=()=>until(()=>[r(13,97),r(13,97)],([a,b])=>{const u=a%10,v=b%10;
+  return a!==b&&u>1&&v>1&&u!==5&&v!==5&&!(a>87&&b>87)&&!((a-u===b-v)&&u+v===10)&&(u+v!==10||(a+b)%20!==0)&&a!==12&&b!==12});
+const prop=d=>until(()=>r(1,d-1),n=>gcd(n,d)===1);
+const shared=[[4,6],[6,8],[6,9],[8,12],[4,12],[3,6],[3,12],[6,12],[4,8],[5,10],[2,8],[4,10],[6,10],[9,12],[2,6],[3,9],[10,12]];
+const apart=[[2,3],[3,4],[3,5],[4,5],[5,6],[2,5],[2,7],[3,7],[3,8],[4,7],[5,7],[5,8],[4,9],[2,9],[5,9],[3,10]];
+const sw=p=>flip()?p:[p[1],p[0]];
+const lcdSteps=(a,b,c,d,plus,neg)=>{const L=lcm(b,d),x=(neg?-1:1)*a*L/b,y=c*L/d,n=plus?x+y:x-y;
+  return{n,L,x,y,s:[[`Smallest number both ${b} and ${d} go into`,L],[`${neg?'−':''}${a}/${b} becomes ? over ${L}`,x],[`${c}/${d} becomes ? over ${L}`,y],[`Tops: ${F(x)} ${plus?'+':'−'} ${y}`,n],[`${F(n)}/${L} in simplest form`,fr(n,L)]]}};
+const cents=()=>{const one=flip();return one?r(11,989)*10:until(()=>r(101,9899),x=>x%10)};
+const D=c=>F(c/100);
+
+/* ---------- tricks ---------- */
+const T=[
+{id:'round',g:'Add and subtract',n:'Round, then fix',c:'One number sits just below a round ten or hundred.',h:'Use the round number instead, then undo the small amount you changed.',f(){
+  const d=r(1,flip()?3:12),H=d<3&&flip()?until(()=>r(15,89)*10,x=>x%100):r(2,8)*100,b=H-d,a=r(121,989);
+  if(flip()&&a>b+40)return{q:`${a} − ${b}`,s:[[`${a} − ${H}`,a-H],[`You took ${d} too many, so add ${d} back`,a-b]]};
+  return{q:flip()?`${a} + ${b}`:`${b} + ${a}`,s:[[`${a} + ${H}`,a+H],[`You added ${d} too many, so take ${d} off`,a+b]]}}},
+{id:'count',g:'Add and subtract',n:'Subtract by counting up',c:'A subtraction that would need a lot of borrowing.',h:'Jump from the smaller number to the next hundred, then on to the bigger number. Add the jumps.',f(){
+  const[a,b]=until(()=>[r(301,975),r(112,880)],([a,b])=>a-b>60&&a%10<b%10&&a%100<b%100&&b%100<89&&b%10<9);const H=Math.ceil(b/100)*100;
+  return{q:`${a} − ${b}`,s:[[`From ${b} up to ${H}`,H-b],[`From ${H} up to ${a}`,a-H],['Add the jumps',a-b]]}}},
+{id:'small',g:'Add and subtract',n:'Smaller minus bigger',c:'The second number is bigger, so the answer is negative.',h:'Decide on the minus sign first. Then do bigger minus smaller.',f(){
+  const[a,b]=until(()=>[r(102,870),r(150,989)],([a,b])=>b-a>25);return{q:`${a} − ${b}`,s:[[`Turn it around: ${b} − ${a}`,b-a],['Put the minus sign on',a-b]]}}},
+{id:'neg',g:'Add and subtract',n:'First number is negative',c:'The problem opens with a minus sign.',h:'Minus and minus: add the sizes, keep the minus. Minus and plus: take the difference, and the bigger size decides the sign.',f(){
+  const[a,b]=until(()=>[r(102,890),r(102,890)],([a,b])=>Math.abs(a-b)>15);
+  if(flip())return{q:`−${a} − ${b}`,s:[[`Both pull down, so add: ${a} + ${b}`,a+b],['Keep the minus',-a-b]]};
+  return b>a?{q:`−${a} + ${b}`,s:[[`${b} is bigger, so the answer is positive: ${b} − ${a}`,b-a]]}:{q:`−${a} + ${b}`,s:[[`${a} is bigger, so it stays negative. Size: ${a} − ${b}`,a-b],['Keep the minus',b-a]]}}},
+
+{id:'x31',g:'Multiply',n:'3-digit × 1-digit, left to right',c:'A 3-digit number times a single digit.',h:'Hundreds first, then tens, then ones. Carry one running total, not three separate numbers.',f(){
+  const a=until(()=>r(123,987),x=>!(''+x).includes('0')),m=pick([3,4,6,7,8]),h=Math.floor(a/100)*100,t=Math.floor(a%100/10)*10,o=a%10;
+  return{q:mul(a,m),s:[[`${h} × ${m}`,h*m],[`${F(h*m)} plus ${t} × ${m} (${t*m})`,(h+t)*m],[`${F((h+t)*m)} plus ${o} × ${m} (${o*m})`,a*m]]}}},
+{id:'split',g:'Multiply',n:'Split one number',c:'Two awkward 2-digit numbers, and you think better in running totals.',h:'Break the easier number into tens and ones. Multiply by the tens, then add the ones part.',f(){
+  const[a,b]=plain2(),t=b-b%10,o=b%10;return{q:`${a} × ${b}`,s:[[`${a} × ${t}`,a*t],[`${a} × ${o}`,a*o],[`${F(a*t)} + ${F(a*o)}`,a*b]]}}},
+{id:'any',g:'Multiply',n:'Criss-cross any 2-digit pair',c:'Two 2-digit numbers and no shortcut fits.',h:'Ones × ones, then the two diagonals added, then tens × tens. Carry as you go and write one digit each time.',f(){
+  const[a,b]=plain2(),A=Math.floor(a/10),B=Math.floor(b/10),u=a%10,v=b%10,x=u*v,c=Math.floor(x/10),y=A*v+u*B+c,e=Math.floor(y/10),z=A*B+e;
+  return{q:`${a} × ${b}`,s:[[`Ones: ${u} × ${v}`,x],[`Diagonals: ${A} × ${v} + ${u} × ${B}`+(c?`, plus the carried ${c}`:''),y],[`Tens: ${A} × ${B}`+(e?`, plus the carried ${e}`:''),z],[`Join them: ${z}, then ${y%10}, then ${x%10}`,a*b]]}}},
+{id:'near',g:'Multiply',n:'Both just under 100',c:'Both numbers are in the high 80s or 90s.',h:'Find how far each is below 100. Take one gap off the other number for the front, and multiply the gaps for the last two digits.',f(){
+  const[a,b]=until(()=>[r(88,98),r(88,98)],([a,b])=>a!==b&&!(a>89&&b>89&&a%10+b%10===10)),x=100-a,y=100-b;
+  return{q:`${a} × ${b}`,s:[[`${a} is short of 100 by`,x],[`${b} is short of 100 by`,y],[`Front: ${a} − ${y}`,a-y],[`Back: ${x} × ${y}`,x*y],[`${a-y} hundreds plus ${x*y}`,a*b]]}}},
+{id:'x5',g:'Multiply',n:'Times 5',c:'One of the numbers is 5.',h:'Multiply by 10, then halve.',f(){const a=flip()?r(23,98):r(123,987);return{q:mul(a,5),s:[[`${a} × 10`,a*10],['Halve it',a*5]]}}},
+{id:'x9',g:'Multiply',n:'Times 9 or 99',c:'One of the numbers is 9 or 99.',h:'Multiply by 10 or 100, then take the number away once.',f(){
+  const n=pick([9,99]),a=n===99?r(13,87):flip()?r(23,98):r(123,987);return{q:mul(a,n),s:[[`${a} × ${n+1}`,a*(n+1)],[`Take away ${a}`,a*n]]}}},
+{id:'x11',g:'Multiply',n:'Times 11',c:'One of the numbers is 11.',h:'Working right to left, add each digit to its right-hand neighbour. Carry when a sum passes 9.',f(){const a=flip()?r(21,98):r(123,987);return{q:mul(a,11),s:columns(a,1)}}},
+{id:'x12',g:'Multiply',n:'Times 12',c:'One of the numbers is 12.',h:'Working right to left, double each digit and add its right-hand neighbour, plus any carry.',f(){const a=flip()?r(21,98):r(123,987);return{q:mul(a,12),s:columns(a,2)}}},
+{id:'x15',g:'Multiply',n:'Times 15',c:'One of the numbers is 15.',h:'Ten times the number, plus half of that again.',f(){const a=r(8,49)*2;return{q:mul(a,15),s:[[`${a} × 10`,a*10],['Half of that',a*5],['Add them',a*15]]}}},
+{id:'x25',g:'Multiply',n:'Times 25 or 75',c:'One of the numbers is 25 or 75.',h:'A quarter of the number (three quarters for 75), times 100.',f(){
+  const n=pick([25,75]),a=r(3,24)*4,s=[[`${a} ÷ 4`,a/4]];if(n===75)s.push([`${a/4} × 3`,a/4*3]);s.push(['Times 100',a*n]);return{q:mul(a,n),s}}},
+{id:'halve',g:'Multiply',n:'Halve one, double the other',c:'An even number times a number ending in 5.',h:'Halve the even one and double the other. The 5 turns into a round ten.',f(){
+  const a=pick([14,16,18,22,24,26,28,32,34,36,42]),b=pick([35,45,55,65,85]);return{q:mul(a,b),s:[[`Half of ${a}`,a/2],[`Double ${b}`,b*2],[`${a/2} × ${b*2}`,a*b]]}}},
+{id:'sq5',g:'Multiply',n:'Square ending in 5',c:'The same number twice, ending in 5.',h:'Multiply the tens digit by the next digit up, then write 25 after it.',f(){const t=r(1,11),a=t*10+5;return{q:`${a} × ${a}`,s:[[`${t} × ${t+1}`,t*(t+1)],['Write 25 after it',a*a]]}}},
+{id:'same',g:'Multiply',n:'Same tens, ones add to 10',c:'Matching tens digits, and the ones digits make 10.',h:'Tens digit times the next digit up gives the front. Ones × ones gives the last two digits.',f(){
+  const t=r(2,9),u=pick([1,2,3,4,6,7,8,9]),a=t*10+u,b=t*10+10-u,p=u*(10-u);return{q:`${a} × ${b}`,s:[[`Front: ${t} × ${t+1}`,t*(t+1)],[`Back: ${u} × ${10-u}`+(p<10?' (written as 09)':''),p],['Join them',a*b]]}}},
+{id:'mid',g:'Multiply',n:'Either side of a round number',c:'The two numbers are the same distance from a round ten.',h:'Square the round number, then take away the square of the distance.',f(){
+  const m=r(3,9)*10,d=pick([1,2,3,4,6,7,8]);return{q:mul(m-d,m+d),s:[[`Middle squared: ${m} × ${m}`,m*m],[`Distance squared: ${d} × ${d}`,d*d],['Subtract',m*m-d*d]]}}},
+
+{id:'last',g:'Divide',n:'Bracket, then last digit',c:'An odd 2-digit divisor that you can’t shrink.',h:'Check against 10 times the divisor to get the range. Then find the digit that makes the last digit work.',f(){
+  const d=pick([13,17,19,23,27,29,31,37,39,41,43,47,53,57,59,61,63,67,73,79,83,87,89,97]),k=until(()=>r(3,19),x=>x!==10),N=d*k;
+  return{q:`${F(N)} ÷ ${d}`,s:[[`10 × ${d}`,d*10],[`${F(N)} is ${k>10?'more, so the answer is in the teens':'less, so the answer is one digit'}. Which digit times ${d%10} ends in ${N%10}?`,k%10],['So the answer is',k]]}}},
+{id:'dhalf',g:'Divide',n:'Halve both numbers',c:'Both numbers are even.',h:'Keep halving both until the divisor is one you know. The answer doesn’t change.',f(){
+  let d=pick([14,16,18,22,24,28,32,36,42,44,48,56,64,72]);const k=r(3,20);let N=d*k;const q=`${F(N)} ÷ ${d}`,s=[];
+  do{s.push([`Half of ${F(N)}, now over ${d/2}`,N/2]);N/=2;d/=2}while(d>12&&d%2===0);s.push([`${F(N)} ÷ ${d}`,k]);return{q,s}}},
+{id:'ddbl',g:'Divide',n:'Double both for a 5',c:'The divisor ends in 5.',h:'Double both numbers. The divisor becomes a round ten, so drop a zero from each.',f(){
+  const d=pick([15,35,45,55,65,85,95]),k=r(3,20),N=d*k;return{q:`${F(N)} ÷ ${d}`,s:[[`Double ${F(N)}, now over ${d*2}`,N*2],[`Drop a zero from each, now over ${d/5}`,N/5],[`${F(N/5)} ÷ ${d/5}`,k]]}}},
+{id:'d25',g:'Divide',n:'Divide by 25 or 75',c:'The divisor is 25 or 75.',h:'Multiply by 4 and drop two zeros. For 75, divide by 3 first.',f(){
+  const d=pick([25,75]),k=r(3,20),N=d*k,s=[];if(d===75)s.push([`${F(N)} ÷ 3`,N/3]);const M=d===75?N/3:N;s.push([`${F(M)} × 4`,M*4],['Drop two zeros',k]);return{q:`${F(N)} ÷ ${d}`,s}}},
+
+{id:'dec',g:'Decimals',n:'Work in hundredths',c:'Decimals of different lengths.',h:'Pad both to two places, ignore the point, work in whole numbers, then put the point back.',f(){
+  const p=flip(),[a,b]=until(()=>[cents(),cents()],([a,b])=>(a%10!==0||b%10!==0)&&(p||a-b>90));
+  return{q:`${D(a)} ${p?'+':'−'} ${D(b)}`,s:[[`Without the points: ${F(a)} ${p?'+':'−'} ${F(b)}`,p?a+b:a-b],['Put the point back, two places in',(p?a+b:a-b)/100]]}}},
+{id:'decneg',g:'Decimals',n:'Negative decimals',c:'A decimal problem that opens with a minus sign.',h:'Settle the sign first, work in hundredths, then put the sign and point back.',f(){
+  const[a,b]=until(()=>[cents(),cents()],([a,b])=>Math.abs(a-b)>90&&(a%10!==0||b%10!==0));
+  if(flip())return{q:`−${D(a)} − ${D(b)}`,s:[[`Both pull down: ${F(a)} + ${F(b)}`,a+b],['Put back the minus and the point',-(a+b)/100]]};
+  return{q:`−${D(a)} + ${D(b)}`,s:[[b>a?`Positive, since ${D(b)} is bigger: ${F(b)} − ${F(a)}`:`Negative, since ${D(a)} is bigger: ${F(a)} − ${F(b)}`,Math.abs(a-b)],[b>a?'Put the point back':'Put back the minus and the point',(b-a)/100]]}}},
+
+{id:'lcd',g:'Fractions',n:'Smallest shared bottom',c:'The two bottoms share a factor, like 4 and 6.',h:'Find the smallest number both bottoms go into. Convert both tops, then combine.',f(){
+  const o=until(()=>{const[b,d]=sw(pick(shared)),a=prop(b),c=prop(d),p=flip();return{a,b,c,d,p,...lcdSteps(a,b,c,d,p)}},o=>o.n!==0);
+  return{q:`${o.a}/${o.b} ${o.p?'+':'−'} ${o.c}/${o.d}`,s:o.s}}},
+{id:'cross',g:'Fractions',n:'Cross-multiply',c:'The two bottoms share no factor, like 3 and 4.',h:'Multiply along each diagonal for the top, and multiply the bottoms for the bottom.',f(){
+  const[b,d]=sw(pick(apart)),a=prop(b),c=prop(d),p=flip(),n=p?a*d+b*c:a*d-b*c;
+  return{q:`${a}/${b} ${p?'+':'−'} ${c}/${d}`,s:[[`First diagonal: ${a} × ${d}`,a*d],[`Second diagonal: ${c} × ${b}`,b*c],[`Top: ${a*d} ${p?'+':'−'} ${b*c}`,n],[`Bottom: ${b} × ${d}`,b*d],[`${F(n)}/${b*d} in simplest form`,fr(n,b*d)]]}}},
+{id:'simp',g:'Fractions',n:'Always simplify',c:'Your top and bottom are both even, or both in the 3s or 5s.',h:'Before you press Enter, divide out any shared 2, 3 or 5. An unsimplified answer is marked wrong.',f(){
+  const o=until(()=>{const[b,d]=sw(pick(shared)),a=prop(b),c=prop(d),p=flip();return{a,b,c,d,p,...lcdSteps(a,b,c,d,p)}},o=>o.n!==0&&gcd(o.n,o.L)>1);
+  return{q:`${o.a}/${o.b} ${o.p?'+':'−'} ${o.c}/${o.d}`,s:[[`Top over ${o.L}: ${o.x} ${o.p?'+':'−'} ${o.y}`,o.n],[`Biggest number that divides both ${Math.abs(o.n)} and ${o.L}`,gcd(o.n,o.L)],['Divide top and bottom by it',fr(o.n,o.L)]]}}},
+{id:'frneg',g:'Fractions',n:'Negative first fraction',c:'A fraction problem that opens with a minus sign.',h:'Put the minus on the top number and keep it there while you convert and combine.',f(){
+  const o=until(()=>{const[b,d]=sw(pick(flip()?shared:apart)),a=prop(b),c=prop(d),p=Math.random()<.65;return{a,b,c,d,p,...lcdSteps(a,b,c,d,p,true)}},o=>o.n!==0);
+  return{q:`−${o.a}/${o.b} ${o.p?'+':'−'} ${o.c}/${o.d}`,s:o.s}}}
+];
+const by=Object.fromEntries(T.map(t=>[t.id,t])),cats=[...new Set(T.map(t=>t.g))];
+/* other tricks that also fit, so they count as right and are never offered as wrong options */
+const also={round:['count'],count:['round'],any:['split'],split:['any'],x5:['x31'],x9:['x31'],x15:['halve'],x25:['halve'],dhalf:['last'],ddbl:['last'],d25:['last','ddbl'],decneg:['dec'],lcd:['simp'],simp:['lcd'],cross:['simp'],frneg:['lcd','cross','simp']};
+
+/* ---------- answers ---------- */
+const clean=s=>String(s).replace(/[−–—]/g,'-').replace(/[\s,]/g,'').replace(/^\+/,'');
+const val=s=>{const m=/^(-?\d+)\/(\d+)$/.exec(s);return m?m[1]/m[2]:/^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const right=(v,s)=>{s=clean(s);v=String(v);return v.includes('/')||s.includes('/')?s===v:s!==''&&val(s)===+v};
+const near=(v,s)=>{s=clean(s);const a=val(s),b=val(String(v));return !isNaN(a)&&Math.abs(a-b)<1e-9};
+const ans=p=>p.s[p.s.length-1][1];
+const stepsHTML=s=>s.map(([l,v])=>`<li><span>${l}</span><b>${show(v)}</b></li>`).join('');
+
+/* ---------- saved record and settings ---------- */
+const $=i=>document.getElementById(i),KEY='trick-drills-v1';
+let S={sel:['x31','split','any'],n:10,mode:'walk',pace:true,focus:'split'},base={},pend=[],P=null,ex=null;
+try{const j=JSON.parse(localStorage.getItem(KEY)||'{}');if(j.S)S={...S,...j.S};base=j.base||{};pend=j.pend||[]}catch(e){}
+S.sel=S.sel.filter(i=>by[i]);if(!by[S.focus])S.focus='split';
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,base,pend}))}catch(e){}};
+const add=(b,list)=>{const o=JSON.parse(JSON.stringify(b||{}));for(const[id,ok,ms]of list){const t=o[id]||(o[id]={n:0,ok:0,ms:0,h:''});t.n++;if(ok){t.ok++;t.ms+=ms}t.h=(t.h+(ok?1:0)).slice(-20)}return o};
+let rec=add(base,pend),doc=null,busy=false;
+const log=(id,ok,ms)=>{pend.push([id,ok?1:0,Math.min(ms,60000)]);rec=add(base,pend);keep()};
+const sync=async()=>{if(!doc||busy)return;busy=true;try{const s=await doc.get();if(!(s.metadata&&s.metadata.fromCache)){
+  const k=pend.length,m=add(s.exists?s.data().rec:{},pend.slice(0,k));if(k)await doc.set({rec:m});base=m;pend=pend.slice(k);rec=add(base,pend);keep();if(!$('home').hidden)drawList()}}catch(e){}busy=false};
+const acc=id=>{const t=rec[id];return t?[...t.h].filter(x=>x==='1').length/t.h.length:null},sec=id=>{const t=rec[id];return t&&t.ok?t.ms/t.ok/1000:null};
+
+/* ---------- home ---------- */
+const MODES=[['walk','Walk me through it','Type each step in turn. Best for learning multi-digit problems.'],['drill','Drill','Answer only. Misses show you the steps.'],['spot','Spot the trick','Name the trick first, then solve.']];
+const view=v=>{for(const i of['home','play','end'])$(i).hidden=i!==v;scrollTo(0,0)};
+const drawEx=()=>{const t=by[S.focus];ex=t.f();$('exn').textContent=t.n;$('exc').textContent=t.c;$('exq').textContent=ex.q;$('exs').innerHTML=stepsHTML(ex.s);$('exh').textContent=t.h};
+const drawSet=()=>{
+  $('modes').innerHTML=MODES.map(([k,n,d])=>`<label><input type="radio" name="mode" id="m-${k}" value="${k}" ${S.mode===k?'checked':''}><span><strong>${n}</strong><br><span class="mut">${d}</span></span></label>`).join('');
+  $('nums').innerHTML=[10,20,40].map(n=>`<button data-n="${n}" aria-pressed="${S.n===n}">${n}</button>`).join('');$('num').value=S.n;$('pace').checked=S.pace;drawGo()};
+const drawGo=()=>{const k=S.sel.length;$('start').textContent=k?`Start ${S.n} problem${S.n>1?'s':''}`:'Pick a trick to start';$('start').disabled=!k;$('start').style.opacity=k?1:.55;
+  $('sum').textContent=k>4?`${k} tricks, mixed together`:S.sel.map(i=>by[i].n).join('; ')};
+const drawList=()=>{$('cats').innerHTML=cats.map(g=>{const L=T.filter(t=>t.g===g),all=L.every(t=>S.sel.includes(t.id));
+  return`<section class="cat"><div><h3>${g}</h3><button data-g="${g}">${all?'Clear':'Select all'}</button></div>`+L.map(t=>{const a=acc(t.id),s=sec(t.id);
+  return`<label class="t ${t.id===S.focus?'on':''}"><input type="checkbox" id="t-${t.id}" value="${t.id}" ${S.sel.includes(t.id)?'checked':''}><span><strong>${t.n}</strong><small>${t.c}</small></span><em>${a===null?'':Math.round(a*100)+'%'+(s?'<br>'+s.toFixed(1)+' s':'')}</em></label>`}).join('')+'</section>'}).join('');
+  const any=Object.keys(rec).length;
+  $('presets').innerHTML='<button data-p="multi">Multi-digit</button><button data-p="all">All</button>'+(any?'<button data-p="weak">My weakest 5</button>':'')+'<button data-p="none">Clear</button>'};
+const home=()=>{P=null;view('home');drawSet();drawList();drawEx()};
+const upd=()=>{keep();drawSet();drawList()};
+
+$('modes').addEventListener('change',e=>{S.mode=e.target.value;keep()});
+$('nums').addEventListener('click',e=>{const n=+e.target.dataset.n;if(n){S.n=n;keep();drawSet()}});
+$('num').addEventListener('input',e=>{const n=Math.round(+e.target.value);if(n>0){S.n=Math.min(200,n);keep();drawGo();for(const b of $('nums').children)b.setAttribute('aria-pressed',+b.dataset.n===S.n)}});
+$('num').addEventListener('blur',()=>{$('num').value=S.n});
+$('pace').addEventListener('change',e=>{S.pace=e.target.checked;keep()});
+$('cats').addEventListener('change',e=>{const i=e.target.value;S.sel=e.target.checked?[...S.sel,i]:S.sel.filter(x=>x!==i);S.focus=i;keep();drawGo();drawEx();
+  document.querySelectorAll('.t').forEach(l=>l.classList.toggle('on',l.contains(e.target)));
+  const g=by[i].g,b=[...document.querySelectorAll('[data-g]')].find(b=>b.dataset.g===g);b.textContent=T.filter(t=>t.g===g).every(t=>S.sel.includes(t.id))?'Clear':'Select all'});
+$('cats').addEventListener('click',e=>{const g=e.target.dataset.g;if(!g)return;const L=T.filter(t=>t.g===g).map(t=>t.id),all=L.every(i=>S.sel.includes(i));S.sel=S.sel.filter(i=>!L.includes(i));if(!all)S.sel.push(...L);upd()});
+$('presets').addEventListener('click',e=>{const p=e.target.dataset.p;if(!p)return;
+  S.sel=p==='all'?T.map(t=>t.id):p==='none'?[]:p==='multi'?['x31','split','any','near','halve','same','mid']:Object.keys(rec).filter(i=>by[i]).sort((a,b)=>acc(a)-acc(b)||(sec(b)||99)-(sec(a)||99)).slice(0,5);
+  if(S.sel.length)S.focus=S.sel[0];upd();drawEx()});
+$('exmore').onclick=drawEx;$('exonly').onclick=()=>{S.sel=[S.focus];upd();begin()};
+const rst=ask=>{$('rst').innerHTML=ask?'Erase your whole record? <button id="ry">Erase</button> <button id="rn">Keep</button>':'<button id="ra">Reset record</button>'};
+$('rst').addEventListener('click',async e=>{const i=e.target.id;if(i==='ra')rst(1);if(i==='rn')rst();if(i==='ry'){base={};pend=[];rec={};keep();rst();drawList();if(doc)try{await doc.set({rec:{}})}catch(x){}}});
+
+/* ---------- playing ---------- */
+const make=()=>{const seen=new Set(),out=[];let bag=[];while(out.length<S.n){if(!bag.length)bag=shuf(S.sel);const id=bag.pop();let p;for(let k=0;k<40;k++){p=by[id].f();if(!seen.has(p.q))break}seen.add(p.q);out.push({id,q:p.q,s:p.s})}return out};
+const optsFor=id=>{const no=[id,...(also[id]||[])],same=shuf(T.filter(t=>t.g===by[id].g&&!no.includes(t.id))),rest=shuf(T.filter(t=>t.g!==by[id].g));return shuf([id,...[...same,...rest].slice(0,3).map(t=>t.id)])};
+let t0=0,lock=0;
+const begin=list=>{if(!list&&!S.sel.length)return;P={list:list||make(),i:0,st:0,res:[],mode:S.mode,ph:'',miss:0,opts:null};view('play');ask()};
+const cur=()=>P.list[P.i];
+const pace=on=>{const b=$('pb');b.classList.remove('run');b.style.visibility=S.pace&&P.mode!=='walk'?'visible':'hidden';if(on&&S.pace&&P.mode!=='walk'){void b.offsetWidth;b.classList.add('run')}};
+const hud=()=>{$('pg').style.width=P.i/P.list.length*100+'%';$('cnt').textContent=`${P.i+1} of ${P.list.length}`;const ok=P.res.filter(x=>x.ok).length;$('sc').textContent=`${ok} right, ${P.res.filter(x=>!x.ok&&!x.sk).length} missed`};
+const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
+const focus=()=>$('in').focus({preventScroll:true});
+const ask=()=>{P.st=0;P.miss=0;P.opts=null;P.named=null;P.ph=P.mode==='spot'?'spot':'ans';if(P.ph==='spot')P.opts=optsFor(cur().id);t0=performance.now();paint();pace(1)};
+const paint=()=>{const p=cur();hud();$('q').textContent=p.q;$('why').hidden=true;say('');$('in').value='';$('in').readOnly=false;$('sub').textContent='Enter';$('skip').hidden=false;
+  const walk=P.mode==='walk';$('done').innerHTML=walk?stepsHTML(p.s.slice(0,P.st)):'';
+  $('f').hidden=P.ph==='spot';$('opts').hidden=P.ph!=='spot';
+  $('lab').textContent=P.ph==='spot'?'Which trick is quickest here?':walk?p.s[P.st][0]:P.named||'';
+  if(P.ph==='spot')$('opts').innerHTML=P.opts.map((i,k)=>`<button data-o="${i}">${k+1}. ${by[i].n}</button>`).join('');else focus()};
+const why=()=>{const p=cur(),t=by[p.id];$('why').innerHTML=`<h3>${t.n}</h3><p>${t.c}</p><ol class="stp">${stepsHTML(p.s)}</ol>`;$('why').hidden=false};
+const next=()=>{P.i++;if(P.i>=P.list.length)finish();else ask()};
+const done=(ok,given,sk)=>{const p=cur(),ms=performance.now()-t0;P.res.push({...p,ok,sk:!!sk,given,ms,spot:P.spotOk});P.spotOk=undefined;if(P.mode!=='walk'&&!sk)log(p.id,ok,ms)};
+const review=m=>{P.ph='rev';lock=performance.now()+350;pace(0);hud();say(m,'no');$('in').readOnly=true;$('sub').textContent='Next';$('skip').hidden=true;$('lab').textContent='Answer: '+show(ans(cur()));why();focus()};
+const submit=()=>{
+  if(P.ph==='rev'){if(performance.now()>lock)next();return}
+  if(P.ph!=='ans')return;const g=$('in').value;if(!clean(g))return;const p=cur();
+  if(P.mode==='walk'){const v=p.s[P.st][1];
+    if(right(v,g)){P.st++;P.tr=0;if(P.st>=p.s.length){done(!P.miss,g);next()}else paint()}
+    else{P.miss=1;P.tr=(P.tr||0)+1;say(P.tr>1?`It’s ${show(v)}. Type it to go on.`:near(v,g)?'Right size, but simplify it.':'Not quite. Try that step again.','no');$('in').select()}
+    return}
+  const v=ans(p);if(right(v,g)){done(true,g);next()}else{done(false,g);review(near(v,g)?`${g} is the right value, but the form must be ${show(v)}.`:`You typed ${g}.`)}};
+$('f').addEventListener('submit',e=>{e.preventDefault();submit()});
+$('f').addEventListener('click',e=>{const k=e.target.dataset.k;if(k&&!$('in').readOnly){const i=$('in');if(k==='-')i.value=/^[-−]/.test(i.value)?i.value.slice(1):'-'+i.value;else i.value+=k;focus()}});
+const skip=()=>{if(P&&P.ph!=='rev'){done(false,'',true);P.tr=0;next()}};
+$('skip').onclick=skip;
+const name=i=>{const p=cur(),ok=i===p.id;P.spotOk=ok;P.ph='ans';P.named=ok?`Yes: ${by[p.id].n}. Now solve it.`:`Better here: ${by[p.id].n}. ${by[p.id].c}`;paint();$('lab').className=ok?'yes':'no'};
+$('opts').addEventListener('click',e=>{const o=e.target.dataset.o;if(o)name(o)});
+addEventListener('keydown',e=>{if(!P||$('play').hidden)return;if(e.key==='Escape')skip();else if(P.ph==='spot'&&P.opts[+e.key-1]){e.preventDefault();name(P.opts[+e.key-1])}});
+new MutationObserver(()=>{if(P&&!P.named)$('lab').className=''}).observe($('lab'),{childList:true});
+$('quit').onclick=()=>P.res.length?finish():home();
+
+/* ---------- results ---------- */
+const finish=()=>{P.ph='end';sync();view('end');const R=P.res,ok=R.filter(x=>x.ok),bad=R.filter(x=>!x.ok),wr=bad.filter(x=>!x.sk).length,sp=R.filter(x=>x.spot!==undefined);
+  const f=[[`${ok.length}/${R.length}`,P.mode==='walk'?'with no slips':'right']];
+  if(P.mode!=='walk'){f.push([F(ok.length-wr),'test score (right minus wrong)']);if(ok.length)f.push([(ok.reduce((a,x)=>a+x.ms,0)/ok.length/1000).toFixed(1)+' s','per right answer'])}
+  if(sp.length)f.push([`${sp.filter(x=>x.spot).length}/${sp.length}`,'tricks spotted']);
+  $('figw').innerHTML=f.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+  $('redo').hidden=!bad.length;$('redo').textContent=`Redo the ${bad.length} you missed`;
+  $('rev').innerHTML=R.map(x=>`<details><summary><b>${x.q}</b><span>${x.ok?`<span class="yes">${show(ans(x))}</span>`:`${show(ans(x))} <span class="no">${x.sk?'skipped':P.mode==='walk'?'slipped on a step':'you typed '+esc(x.given)}</span>`}</span><span class="mut">${(x.ms/1000).toFixed(1)} s</span></summary><div class="in"><strong>${by[x.id].n}</strong><p>${by[x.id].h}</p><ol class="stp" style="margin-top:8px">${stepsHTML(x.s)}</ol></div></details>`).join('')};
+$('redo').onclick=()=>begin(shuf(P.res.filter(x=>!x.ok).map(({id,q,s})=>({id,q,s}))));
+$('again').onclick=()=>begin();$('back').onclick=home;$('start').onclick=()=>begin();
+
+/* ---------- start ---------- */
+rst();
+const start=d=>{if(d&&d.S){S={...S,...d.S};if(d.P&&d.P.list){home();P=d.P;if(P.ph==='end')finish();else{view('play');P.st=0;ask()}return}}home()};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S,P}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+(async()=>{try{if(!window.claude||!claude.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;doc=db.doc('data/users/'+id+'/progress');sync()}catch(e){}})();
+addEventListener('visibilitychange',()=>{if(document.hidden)sync()});
+}
+</script></body></html>
